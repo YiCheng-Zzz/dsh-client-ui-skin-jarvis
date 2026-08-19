@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH · Jarvis 蓝色科技风 · 静态预览</title>
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Orbitron:wght@400;500;700;900&display=swap">
+<style>
+/* ============ Jarvis Blue Skin — 均衡强度 ============ */
+:root{
+  --bg0:#04070d;
+  --bg1:#081120;
+  --bg2:#0c1a2f;
+  --panel:rgba(13,27,50,.52);
+  --panel-hover:rgba(17,36,66,.72);
+  --line:rgba(0,212,255,.16);
+  --line-soft:rgba(0,212,255,.08);
+  --line-strong:rgba(0,212,255,.5);
+  --cyan:#00d4ff;
+  --cyan-soft:#9be9ff;
+  --cyan-dim:rgba(0,212,255,.07);
+  --cyan-glow:0 0 12px rgba(0,212,255,.35);
+  --text:#dceafa;
+  --text-dim:#90a7c2;
+  --text-faint:#5c7494;
+  --ok:#3ee6c8;
+  --font-ui:"Bahnschrift","Segoe UI Variable","Segoe UI","Microsoft YaHei",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","JetBrains Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:var(--font-ui);
+  color:var(--text);
+  background:
+    radial-gradient(1100px 700px at 82% -10%, rgba(0,140,255,.10), transparent 60%),
+    radial-gradient(900px 620px at -10% 110%, rgba(0,212,255,.07), transparent 60%),
+    linear-gradient(180deg,var(--bg1),var(--bg0));
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* 全局网格 + 扫描线氛围层 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.035) 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:radial-gradient(ellipse at 50% 40%, #000 30%, transparent 100%);
+}
+.app{
+  position:relative;z-index:1;
+  display:grid;
+  grid-template-columns:264px 1fr 312px;
+  height:100vh;
+}
+
+/* ============ HUD 折角 ============ */
+.hud{position:relative}
+.hud::before,.hud::after{
+  content:"";position:absolute;width:13px;height:13px;pointer-events:none;z-index:2;
+}
+.hud::before{top:-1px;left:-1px;border-top:1.5px solid var(--line-strong);border-left:1.5px solid var(--line-strong)}
+.hud::after{bottom:-1px;right:-1px;border-bottom:1.5px solid var(--line-strong);border-right:1.5px solid var(--line-strong)}
+
+/* ============ 滚动条 ============ */
+*{scrollbar-width:thin;scrollbar-color:rgba(0,212,255,.35) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(0,212,255,.22);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,212,255,.45)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ============ 左侧栏 ============ */
+.sidebar{
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(9,19,36,.88),rgba(6,12,24,.92));
+  border-right:1px solid var(--line);
+  box-shadow:4px 0 24px rgba(0,0,0,.35);
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  padding:16px 16px 14px;
+  border-bottom:1px solid var(--line-soft);
+}
+.brand svg{width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(0,212,255,.5))}
+.brand-name{font-size:13px;letter-spacing:.22em;color:var(--cyan-soft);text-shadow:0 0 10px rgba(0,212,255,.45);font-weight:600}
+.brand-sub{font-size:10px;letter-spacing:.14em;color:var(--text-faint)}
+.brand-tag{
+  margin-left:auto;font-size:9px;letter-spacing:.12em;
+  color:var(--cyan);border:1px solid var(--line);padding:2px 7px;border-radius:3px;
+  background:var(--cyan-dim);
+}
+.side-scroll{flex:1;overflow-y:auto;padding:10px 10px 8px}
+.side-sec{font-size:10px;letter-spacing:.18em;color:var(--text-faint);margin:14px 8px 6px;display:flex;align-items:center;gap:6px}
+.side-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-soft),transparent)}
+.item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;margin:2px 0;border-radius:5px;cursor:pointer;
+  border:1px solid transparent;color:var(--text-dim);font-size:13px;
+  transition:all .18s ease;
+}
+.item:hover{background:var(--panel-hover);color:var(--text);border-color:var(--line-soft)}
+.item.active{
+  background:linear-gradient(90deg,rgba(0,212,255,.13),rgba(0,212,255,.03));
+  border:1px solid var(--line);color:var(--cyan-soft);
+  box-shadow:inset 2px 0 0 var(--cyan),0 0 14px rgba(0,212,255,.08);
+}
+.item svg{width:15px;height:15px;flex:none;opacity:.85}
+.item .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .meta{font-size:10px;color:var(--text-faint)}
+.badge{
+  font-size:10px;padding:1px 6px;border-radius:8px;color:var(--cyan);
+  background:var(--cyan-dim);border:1px solid var(--line);
+}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-ui);font-size:12px;letter-spacing:.04em;
+  color:var(--cyan-soft);background:rgba(0,212,255,.06);
+  border:1px solid var(--line);border-radius:5px;padding:6px 12px;cursor:pointer;
+  transition:all .18s ease;
+}
+.btn:hover{background:rgba(0,212,255,.15);box-shadow:var(--cyan-glow);text-shadow:0 0 8px rgba(0,212,255,.6)}
+.btn.primary{
+  background:linear-gradient(135deg,#00d4ff,#2f7dff);color:#04101d;font-weight:600;
+  border-color:transparent;box-shadow:0 0 14px rgba(0,180,255,.35);
+}
+.btn.primary:hover{box-shadow:0 0 22px rgba(0,190,255,.55);filter:brightness(1.08)}
+.btn.block{width:100%;justify-content:center;margin-top:4px}
+.side-foot{
+  padding:10px 12px;border-top:1px solid var(--line-soft);
+  display:flex;align-items:center;gap:9px;
+  background:rgba(5,10,20,.6);
+}
+.avatar{
+  width:28px;height:28px;flex:none;border-radius:50%;
+  display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--cyan-soft);
+  background:linear-gradient(135deg,rgba(0,212,255,.25),rgba(47,125,255,.15));
+  border:1px solid var(--line-strong);box-shadow:0 0 10px rgba(0,212,255,.25);
+}
+.side-foot .who{font-size:12px;color:var(--text-dim)}
+.side-foot .who b{color:var(--text);font-weight:600}
+.side-foot .who small{display:block;font-size:10px;color:var(--text-faint)}
+.side-foot .gear{margin-left:auto;color:var(--text-faint);cursor:pointer;font-size:14px;transition:color .2s}
+.side-foot .gear:hover{color:var(--cyan);text-shadow:0 0 8px rgba(0,212,255,.6)}
+
+/* ============ 主区 ============ */
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 18px;
+  background:rgba(8,16,30,.72);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(8px);
+}
+.crumb{font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:8px;min-width:0}
+.crumb .sep{color:var(--text-faint)}
+.crumb .cur{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{
+  font-size:10px;letter-spacing:.08em;padding:2px 8px;border-radius:3px;
+  color:var(--cyan);border:1px solid var(--line);background:var(--cyan-dim);
+}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.online{
+  display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.16em;color:var(--ok);
+  border:1px solid rgba(62,230,200,.3);background:rgba(62,230,200,.06);
+  padding:3px 10px;border-radius:3px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.clock{text-align:right;line-height:1.25}
+.clock .t{font-family:var(--font-mono);font-size:15px;color:var(--cyan-soft);text-shadow:0 0 10px rgba(0,212,255,.5);letter-spacing:.06em}
+.clock .d{font-size:10px;color:var(--text-faint);letter-spacing:.1em}
+
+/* 消息区 */
+.chat{
+  flex:1;overflow-y:auto;position:relative;
+  padding:22px 26px 12px;
+  display:flex;flex-direction:column;gap:18px;
+}
+
+/* ============ J.A.R.V.I.S. 徽标字 ============ */
+.jarvis-word{
+  position:absolute;left:50%;top:50%;z-index:0;
+  transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;
+}
+.jarvis-title{
+  font-family:'Orbitron','Bahnschrift','Segoe UI',sans-serif;
+  font-size:clamp(34px,4.6vw,56px);font-weight:700;
+  letter-spacing:.28em;text-indent:.28em;white-space:nowrap;
+  color:var(--cyan-soft);
+  text-shadow:0 0 16px rgba(0,212,255,.9),0 0 46px rgba(0,140,255,.5),0 2px 0 rgba(0,18,36,.9);
+  animation:breathe 4.6s ease-in-out infinite;
+}
+@keyframes breathe{
+  0%,100%{opacity:.38;filter:brightness(.65)}
+  50%{opacity:1;filter:brightness(1.3)}
+}
+.jarvis-line{
+  margin-top:20px;
+  font-family:'Orbitron','Bahnschrift','Segoe UI',sans-serif;
+  font-size:14px;font-weight:500;letter-spacing:.3em;text-indent:.3em;white-space:nowrap;
+  color:var(--cyan);
+  text-shadow:0 0 12px rgba(0,212,255,.7);
+  opacity:0;transform:translateY(8px);
+  transition:opacity .8s ease,transform .8s ease;
+}
+.jarvis-line.show{opacity:1;transform:translateY(0)}
+.jarvis-line .jl-in{display:inline-block;animation:breathe 4.6s ease-in-out infinite}
+
+.msg{position:relative;z-index:1;display:flex;gap:12px;max-width:82%}
+.msg .avatar{width:30px;height:30px;font-size:11px;margin-top:2px}
+.msg.ai{max-width:88%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg.ai .avatar{background:linear-gradient(135deg,rgba(0,212,255,.28),rgba(0,90,200,.2));color:var(--cyan-soft)}
+.bubble{
+  position:relative;border-radius:8px;padding:12px 15px;font-size:13.5px;line-height:1.75;
+}
+.msg.ai .bubble{
+  background:var(--panel);border:1px solid var(--line-soft);
+  box-shadow:inset 3px 0 0 rgba(0,212,255,.55),0 4px 18px rgba(0,0,0,.3);
+  backdrop-filter:blur(6px);
+}
+.msg.user .bubble{
+  background:linear-gradient(135deg,rgba(0,212,255,.16),rgba(0,120,255,.08));
+  border:1px solid var(--line);color:var(--cyan-soft);
+  box-shadow:0 0 16px rgba(0,180,255,.12);
+}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.mhead .name{font-size:11px;letter-spacing:.1em;color:var(--cyan-soft);text-shadow:0 0 8px rgba(0,212,255,.35)}
+.mhead .st{font-size:10px;color:var(--text-faint)}
+.bubble p{margin:6px 0}
+.bubble ul{margin:6px 0 6px 20px}
+.bubble li{margin:4px 0;color:var(--text)}
+.bubble strong{color:var(--cyan-soft);font-weight:600}
+.bubble .kbd{
+  font-family:var(--font-mono);font-size:11.5px;color:var(--cyan);
+  background:var(--cyan-dim);border:1px solid var(--line);border-radius:3px;padding:1px 6px;
+}
+.code{
+  margin:9px 0 4px;border-radius:6px;overflow:hidden;
+  background:#060d1a;border:1px solid var(--line);
+}
+.code .cbar{
+  display:flex;align-items:center;gap:7px;padding:5px 12px;
+  border-bottom:1px solid var(--line-soft);font-size:10px;color:var(--text-faint);letter-spacing:.08em;
+}
+.code .cbar .c{width:8px;height:8px;border-radius:50%;background:rgba(0,212,255,.35)}
+.code pre{
+  padding:11px 14px;overflow-x:auto;
+  font-family:var(--font-mono);font-size:12px;line-height:1.8;color:#bfe6ff;
+}
+.code pre .cm{color:#5279a6}
+.code pre .ky{color:#53e0ff}
+.code pre .vl{color:#8be9ff}
+.typing{display:flex;align-items:center;gap:6px;padding:4px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px rgba(0,212,255,.6);animation:pulse 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}
+.typing i:nth-child(3){animation-delay:.4s}
+.typing span{font-size:11px;color:var(--text-faint);letter-spacing:.1em}
+
+/* 输入区 */
+.composer{
+  margin:6px 26px 20px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;
+  backdrop-filter:blur(8px);
+  box-shadow:0 0 24px rgba(0,140,255,.08),inset 0 0 30px rgba(0,212,255,.03);
+  transition:box-shadow .2s;
+}
+.composer:focus-within{box-shadow:0 0 28px rgba(0,180,255,.18),var(--cyan-glow)}
+.composer textarea{
+  width:100%;min-height:64px;resize:none;border:none;outline:none;
+  background:transparent;color:var(--text);font-family:var(--font-ui);
+  font-size:14px;line-height:1.7;padding:14px 16px 8px;
+}
+.composer textarea::placeholder{color:var(--text-faint)}
+.composer .crow{
+  display:flex;align-items:center;gap:8px;padding:6px 12px 12px;flex-wrap:wrap;
+}
+.chip{
+  font-size:10.5px;letter-spacing:.05em;padding:2px 9px;border-radius:10px;
+  color:var(--text-dim);border:1px solid var(--line-soft);background:rgba(0,212,255,.04);
+}
+.chip.warn{color:#ffd37a;border-color:rgba(255,211,122,.3);background:rgba(255,211,122,.05)}
+.send{
+  margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-ui);font-size:13px;font-weight:600;letter-spacing:.08em;
+  padding:7px 18px;border-radius:6px;cursor:pointer;
+  background:linear-gradient(135deg,#00d4ff,#2f7dff);color:#04101d;border:none;
+  box-shadow:0 0 16px rgba(0,180,255,.35);
+  transition:all .18s ease;
+}
+.send:hover{box-shadow:0 0 26px rgba(0,190,255,.6);filter:brightness(1.08)}
+.hint{text-align:center;font-size:10px;color:var(--text-faint);letter-spacing:.12em;padding-bottom:8px}
+
+/* ============ 右侧面板 ============ */
+.panel{
+  display:flex;flex-direction:column;min-width:0;
+  background:linear-gradient(180deg,rgba(9,19,36,.88),rgba(6,12,24,.92));
+  border-left:1px solid var(--line);
+  box-shadow:-4px 0 24px rgba(0,0,0,.35);
+}
+.tabs{display:flex;border-bottom:1px solid var(--line-soft);padding:0 8px}
+.tab{
+  position:relative;padding:11px 14px;font-size:12.5px;letter-spacing:.08em;
+  color:var(--text-dim);cursor:pointer;transition:color .18s;
+}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--cyan-soft);text-shadow:0 0 10px rgba(0,212,255,.45)}
+.tab.on::after{
+  content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  box-shadow:0 0 10px rgba(0,212,255,.7);
+}
+.phead{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  border-bottom:1px solid var(--line-soft);font-size:12px;color:var(--text-dim);
+}
+.phead .fname{font-family:var(--font-mono);color:var(--cyan-soft)}
+.phead .pbtn{margin-left:auto;font-size:11px;color:var(--text-faint);border:1px solid var(--line-soft);padding:2px 8px;border-radius:3px;cursor:pointer}
+.phead .pbtn:hover{color:var(--cyan);border-color:var(--line)}
+.pbody{flex:1;overflow-y:auto;padding:12px 14px}
+.minicode{
+  border:1px solid var(--line-soft);border-radius:6px;background:#060d1a;overflow:hidden;
+}
+.minicode .lb{font-family:var(--font-mono);font-size:11.5px;line-height:1.9;padding:8px 12px;color:#a9cbe9;white-space:pre;overflow-x:auto}
+.minicode .lb .n{color:#3f6d9e;user-select:none;display:inline-block;width:22px}
+.minicode .lb .k{color:#53e0ff}
+.minicode .lb .s{color:#8be9ff}
+.minicode .lb .c{color:#5279a6}
+.sec{font-size:10px;letter-spacing:.18em;color:var(--text-faint);margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-soft),transparent)}
+.frow{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;
+  font-size:12px;color:var(--text-dim);border:1px solid transparent;cursor:pointer;
+}
+.frow:hover{background:var(--panel-hover);color:var(--text);border-color:var(--line-soft)}
+.frow .ic{font-size:13px}
+.frow.active{background:rgba(0,212,255,.08);border-color:var(--line-soft);color:var(--cyan-soft)}
+.diff{font-family:var(--font-mono);font-size:11px;padding:1px 5px;border-radius:3px}
+.diff.m{background:rgba(62,230,200,.1);color:var(--ok)}
+.diff.d{background:rgba(255,120,120,.1);color:#ff8f8f}
+
+@media (max-width:1280px){.panel{display:none}.app{grid-template-columns:264px 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 左侧栏 ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.5 20 7v10l-8 4.5L4 17V7l8-4.5Z" stroke="#00d4ff" stroke-width="1.3"/>
+        <circle cx="12" cy="12" r="3" fill="rgba(0,212,255,.30)" stroke="#00d4ff" stroke-width="1.1"/>
+      </svg>
+      <div>
+        <div class="brand-name">DEEPSEEK&nbsp;HARNESS</div>
+        <div class="brand-sub">JARVIS&nbsp;BLUE&nbsp;·&nbsp;PREVIEW</div>
+      </div>
+      <span class="brand-tag">v4</span>
+    </div>
+
+    <div class="side-scroll">
+      <button class="btn block">＋ 新会话</button>
+
+      <div class="side-sec">会话</div>
+      <div class="item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a9 9 0 0 1 18 0Z"/></svg>
+        <span class="t">薄膜铌酸锂 TFLN 行业深度研究</span><span class="meta">2h</span>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a9 9 0 0 1 18 0Z"/></svg>
+        <span class="t">报销能力试用</span><span class="meta">昨天</span>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a9 9 0 0 1 18 0Z"/></svg>
+        <span class="t">底稿网站优化</span><span class="meta">3天</span>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a9 9 0 0 1 18 0Z"/></svg>
+        <span class="t">Spidey 分享包整理</span><span class="meta">1周</span>
+      </div>
+
+      <div class="side-sec">插件</div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m6.5 9 3 3-3 3M12.5 15h5"/></svg>
+        <span class="t">SSH · 远程服务器</span><span class="badge">2 在线</span>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3" width="19" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg>
+        <span class="t">任务看板</span><span class="badge">3</span>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3" width="8" height="8" rx="1.5"/><rect x="13.5" y="3" width="8" height="8" rx="1.5"/><rect x="2.5" y="13.5" width="8" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="8" height="7.5" rx="1.5"/></svg>
+        <span class="t">预览 / 文件面板</span>
+      </div>
+
+      <div class="side-sec">模式</div>
+      <div class="item active" style="box-shadow:inset 2px 0 0 var(--cyan)">
+        <span class="t">梁神模式</span><span class="badge">锚定</span>
+      </div>
+      <div class="item"><span class="t">标准模式</span></div>
+    </div>
+
+    <div class="side-foot">
+      <div class="avatar">YC</div>
+      <div class="who"><b>YC</b><small>D:\DeepSeek Harness</small></div>
+      <span class="gear">⚙</span>
+    </div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">
+        <span>会话</span><span class="sep">›</span>
+        <span class="cur">薄膜铌酸锂 TFLN 行业深度研究</span>
+        <span class="tag">workspace-write</span>
+      </div>
+      <div class="top-right">
+        <span class="online"><i class="dot"></i>SYSTEM ONLINE</span>
+        <div class="clock">
+          <div class="t" id="clock">--:--:--</div>
+          <div class="d" id="cdate">----</div>
+        </div>
+        <button class="btn">＋ 新会话</button>
+      </div>
+    </header>
+
+    <div class="chat hud">
+      <!-- J.A.R.V.I.S. 徽标字 -->
+      <div class="jarvis-word" id="jarvisWord">
+        <div class="jarvis-title">J.A.R.V.I.S.</div>
+        <div class="jarvis-line" id="jarvisLine"><span class="jl-in">FOR YOU, SIR, ALWAYS</span></div>
+      </div>
+
+      <!-- AI 消息 -->
+      <div class="msg ai">
+        <div class="avatar">◈</div>
+        <div class="bubble">
+          <div class="mhead"><span class="name">DSH · deepseek-v4-pro</span><span class="st">在线 · 模型推理中</span></div>
+          <p>已检索最新产业资料。TFLN 近三年技术路线变化可归纳为三条主线：<strong>晶圆尺寸升级</strong>、<strong>调制器速率爬坡</strong>与<strong>键合工艺降本</strong>。</p>
+          <div class="code">
+            <div class="cbar"><span class="c"></span><span class="c"></span><span class="c"></span>$ dsh research tfln --years 3</div>
+            <pre><span class="cm"># 关键节点</span>
+<span class="ky">薄膜化</span>   : 8 英寸量产 → 8/12 英寸混合产线
+<span class="ky">调制器</span>   : 110 GHz 级商用产品发布
+<span class="ky">键合方案</span> : 离子切片路线单位成本下降约 40%</pre>
+          </div>
+          <p>完整结论已整理为报告底稿，是否需要我生成 <span class="kbd">docx</span> 终稿？</p>
+        </div>
+      </div>
+
+      <!-- 用户消息 -->
+      <div class="msg user">
+        <div class="avatar">YC</div>
+        <div class="bubble">
+          <div class="mhead"><span class="name">YOU</span><span class="st">10:24</span></div>
+          <p>帮我梳理薄膜铌酸锂（TFLN）行业近三年的主要技术路线变化</p>
+        </div>
+      </div>
+
+      <!-- AI 消息 2 -->
+      <div class="msg ai">
+        <div class="avatar">◈</div>
+        <div class="bubble">
+          <div class="mhead"><span class="name">DSH · deepseek-v4-pro</span><span class="st">任务看板</span></div>
+          <p>已在<strong>任务看板</strong>创建任务「TFLN 行业跟踪」：</p>
+          <ul>
+            <li>执行目标：本工作区 / 标准模式 / <span class="kbd">read-only</span></li>
+            <li>调度：<span class="kbd">0 9 * * 5</span> —— 每周五 09:00 自动执行</li>
+            <li>提醒：定时任务需保持 GUI 标签页打开，错过不补跑</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 用户消息 2 -->
+      <div class="msg user">
+        <div class="avatar">YC</div>
+        <div class="bubble">
+          <div class="mhead"><span class="name">YOU</span><span class="st">10:31</span></div>
+          <p>在任务看板加一个每周五的行业跟踪任务</p>
+        </div>
+      </div>
+
+      <!-- 正在输入（默认隐藏，发送指令后出现） -->
+      <div class="msg ai" id="typingRow" style="display:none">
+        <div class="avatar">◈</div>
+        <div class="bubble">
+          <div class="typing"><i></i><i></i><i></i><span>JARVIS 正在思考…</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer hud">
+      <textarea placeholder="输入指令，或 @ 提及工作区内容……"></textarea>
+      <div class="crow">
+        <span class="chip">⌘ 模式：梁神模式</span>
+        <span class="chip warn">⛨ 权限：workspace-write</span>
+        <span class="chip">▤ D:\DeepSeek Harness</span>
+        <button class="send">发送&nbsp;⏎</button>
+      </div>
+      <div class="hint">READY · 消耗 API 额度 · 大文件请先确认</div>
+    </div>
+  </main>
+
+  <!-- ============ 右侧面板 ============ -->
+  <aside class="panel hud">
+    <div class="tabs">
+      <div class="tab on">预览</div>
+      <div class="tab">文件</div>
+      <div class="tab">变更</div>
+    </div>
+    <div class="phead">
+      <span>◈</span><span class="fname">preview.html</span>
+      <span class="pbtn">源码 / 预览</span>
+    </div>
+    <div class="pbody">
+      <div class="minicode">
+        <div class="lb"><span class="n">1</span><span class="k">&lt;!DOCTYPE html&gt;</span>
+<span class="n">2</span><span class="k">&lt;html</span> <span class="s">lang=</span><span class="k">"zh-CN"</span><span class="k">&gt;</span>
+<span class="n">3</span><span class="k">&lt;head&gt;</span>
+<span class="n">4</span>  <span class="k">&lt;title&gt;</span>DSH · Jarvis 蓝色科技风<span class="k">&lt;/title&gt;</span>
+<span class="n">5</span><span class="k">&lt;/head&gt;</span>
+<span class="n">6</span><span class="c">…</span></div>
+      </div>
+
+      <div class="sec">文件树</div>
+      <div class="frow"><span class="ic">📁</span>jarvis-skin/</div>
+      <div class="frow active" style="padding-left:26px"><span class="ic">📄</span>preview.html</div>
+      <div class="frow"><span class="ic">📁</span>Work/</div>
+      <div class="frow"><span class="ic">📄</span>薄膜铌酸锂_TFLN_行业深度研究.md</div>
+      <div class="frow"><span class="ic">📄</span>TFLN量价测算模型.xlsx</div>
+
+      <div class="sec">变更</div>
+      <div class="frow"><span class="diff m">M</span>preview.html <span style="margin-left:auto;color:var(--text-faint)">+386</span></div>
+      <div class="frow"><span class="diff m">M</span>薄膜铌酸锂…研究.md <span style="margin-left:auto;color:var(--text-faint)">+12 −3</span></div>
+      <div class="frow"><span class="diff d">D</span>底稿网站/old.css <span style="margin-left:auto;color:var(--text-faint)">−204</span></div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+(function(){
+  var t=document.getElementById('clock'),d=document.getElementById('cdate');
+  function pad(n){return n<10?'0'+n:n}
+  function tick(){
+    var now=new Date();
+    t.textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+    d.textContent=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  }
+  tick();setInterval(tick,1000);
+
+  /* ---- 发送指令 → 思考 → 输出答案 的完整时序 ---- */
+  var sendBtn=document.querySelector('.send'),
+      jarvisLine=document.getElementById('jarvisLine'),
+      typingRow=document.getElementById('typingRow'),
+      chatBox=document.querySelector('.chat');
+  var thinking=false;
+  if(sendBtn&&jarvisLine&&typingRow&&chatBox){
+    sendBtn.addEventListener('click',function(){
+      if(thinking)return;
+      thinking=true;
+      /* 思考开始：小字持续出现并呼吸明暗 */
+      jarvisLine.classList.add('show');
+      typingRow.style.display='flex';
+      chatBox.scrollTop=chatBox.scrollHeight;
+      /* 模拟思考 3.8s 后输出最终答案 */
+      setTimeout(function(){
+        typingRow.style.display='none';
+        var msg=document.createElement('div');
+        msg.className='msg ai';
+        msg.innerHTML='<div class="avatar">◈</div>'+
+          '<div class="bubble">'+
+          '<div class="mhead"><span class="name">DSH · deepseek-v4-pro</span><span class="st">刚刚</span></div>'+
+          '<p>已收到指令。分析完成，最终答案已输出。</p>'+
+          '</div>';
+        chatBox.appendChild(msg);
+        chatBox.scrollTop=chatBox.scrollHeight;
+        /* 答案输出后：小字淡出 */
+        setTimeout(function(){jarvisLine.classList.remove('show')},250);
+        thinking=false;
+      },3800);
+    });
+  }
+})();
+</script>
+</body>
+</html>

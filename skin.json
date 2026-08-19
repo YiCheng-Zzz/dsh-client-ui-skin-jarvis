@@ -1,0 +1,23 @@
+{
+  "id": "jarvis",
+  "name": "Jarvis 蓝色科技风",
+  "nameEn": "Jarvis Blue",
+  "author": "YiCheng-Zzz",
+  "tagline": "深蓝黑底 · 冰蓝霓虹 · 玻璃面板 · J.A.R.V.I.S. 呼吸徽标",
+  "description": "钢铁侠智能管家 Jarvis 风格的 HUD 皮肤：深空蓝黑底色与冰蓝霓虹强调色重映射到全部 dsh token，玻璃拟态面板、HUD 折角、暗色网格背景、青色发光滚动条；聊天区中央悬浮呼吸明暗的 J.A.R.V.I.S. 徽标字（Orbitron 科技字体），模型思考期间其下浮现 FOR YOU, SIR, ALWAYS 应答小字并同步呼吸，输出完成后淡出。",
+  "tags": [
+    "jarvis",
+    "hud",
+    "cyan",
+    "tech",
+    "glass"
+  ],
+  "accent": "#00d4ff",
+  "bodyAttr": "data-dsh-jarvis",
+  "package": "@linxin666/dsh-client-ui-skin-jarvis",
+  "wiring": {
+    "id": "ui-skin-jarvis",
+    "bundleWired": false
+  },
+  "order": 99
+}
